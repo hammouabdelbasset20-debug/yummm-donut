@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hammouabdelbasset20-debug.github.io/yummm-donut/sitemap.xml

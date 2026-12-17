@@ -1,189 +1,153 @@
-/* Yummm Donut: mobile menu and today's open status. No dependencies. */
 (() => {
-  const root = document.documentElement;
-
-  /* ----- menu sheet (phones) ----- */
-  const toggle = document.querySelector(".NavToggle");
-  const nav = document.getElementById("site-nav");
-  const main = document.getElementById("main");
-  if (toggle && nav) {
-    const setOpen = (open) => {
-      root.classList.toggle("is-menu-open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-      if (main) main.toggleAttribute("inert", open);
-    };
-    toggle.addEventListener("click", () => setOpen(!root.classList.contains("is-menu-open")));
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && root.classList.contains("is-menu-open")) {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
-    nav.addEventListener("click", (event) => {
-      if (event.target.closest("a")) setOpen(false);
-    });
-  }
-
-  /* ----- open now, in the shop's timezone (America/New_York) ----- */
-  /* 0 Sunday ... 6 Saturday. [opens, closes] in 24h, null = closed. */
-  const hours = {
-    0: [6, 18],
-    1: null,
-    2: [6, 18],
-    3: [6, 18],
-    4: [6, 18],
-    5: [6, 18],
-    6: [6, 18]
-  };
-  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  const shortDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-  function nowInShop() {
-    try {
-      const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/New_York",
-        weekday: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23"
-      }).formatToParts(new Date());
-      const get = (type) => (parts.find((p) => p.type === type) || {}).value;
-      const dayIdx = shortDays.indexOf(get("weekday"));
-      const hour = Number(get("hour")) % 24;
-      const minute = Number(get("minute"));
-      if (dayIdx < 0 || Number.isNaN(hour) || Number.isNaN(minute)) return null;
-      return { dayIdx, minutes: hour * 60 + minute };
-    } catch (error) {
-      return null;
-    }
-  }
-
-  function fmtHour(hour) {
-    const h = hour % 12 === 0 ? 12 : hour % 12;
-    return h + " " + (hour < 12 ? "AM" : "PM");
-  }
-
-  function statusText(now) {
-    const today = hours[now.dayIdx];
-    if (today && now.minutes >= today[0] * 60 && now.minutes < today[1] * 60) {
-      return "Open now, closes at " + fmtHour(today[1]);
-    }
-    for (let i = 0; i < 8; i++) {
-      const d = (now.dayIdx + i) % 7;
-      const span = hours[d];
-      if (!span) continue;
-      if (i === 0 && now.minutes >= span[0] * 60) continue;
-      const dayLabel = i === 0 ? "today" : i === 1 ? "tomorrow" : dayNames[d];
-      return "Closed now, opens " + dayLabel + " at " + fmtHour(span[0]);
-    }
-    return null;
-  }
-
-  const now = nowInShop();
-  if (now) {
-    const text = statusText(now);
-    if (text) {
-      document.querySelectorAll("[data-open-status]").forEach((node) => {
-        node.textContent = text;
-      });
-    }
-    document.querySelectorAll("[data-day]").forEach((row) => {
-      const day = Number(row.getAttribute("data-day"));
-      row.classList.toggle("is-today", day === now.dayIdx);
-    });
-  }
-})();
-
-/* ----- Motion layer 2: reveal, count-up, pointer spotlight ----- */
-(() => {
-  const root = document.documentElement;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* Scroll reveal (React Bits BlurText / Split Text, Anime.js stagger, Motion in-view) */
-  const reveals = Array.from(document.querySelectorAll(".Reveal"));
-  reveals.forEach((el) => {
-    let index = 0;
-    let prev = el.previousElementSibling;
-    while (prev) {
-      if (prev.classList && prev.classList.contains("Reveal")) index += 1;
-      prev = prev.previousElementSibling;
-    }
-    el.style.setProperty("--reveal-index", String(Math.min(index, 4)));
-  });
-  if (reveals.length) {
-    if ("IntersectionObserver" in window && !reduced) {
-      root.classList.add("has-reveal");
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { rootMargin: "0px 0px -12% 0px", threshold: 0.12 });
-      reveals.forEach((el) => observer.observe(el));
-    } else {
-      reveals.forEach((el) => el.classList.add("is-visible"));
-    }
-  }
-
-  /* Count up numbers once in view (React Bits CountUp idea, vanilla rAF) */
-  const counters = Array.from(document.querySelectorAll("[data-countup]"));
-  counters.forEach((el) => {
-    const end = Number(el.getAttribute("data-countup"));
-    const decimals = Number(el.getAttribute("data-decimals") || 0);
-    if (!Number.isFinite(end)) return;
-    const run = () => {
-      if (reduced) {
-        el.textContent = end.toFixed(decimals);
-        return;
-      }
-      const start = performance.now();
-      const duration = 1200;
-      const tick = (now) => {
-        const t = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
-        el.textContent = (end * eased).toFixed(decimals);
-        if (t < 1) window.requestAnimationFrame(tick);
-      };
-      window.requestAnimationFrame(tick);
-    };
-    if ("IntersectionObserver" in window && !reduced) {
-      const counterObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            counterObserver.unobserve(entry.target);
-            run();
-          }
-        });
-      }, { threshold: 0.6 });
-      counterObserver.observe(el);
-    } else {
-      run();
-    }
-  });
-
-  /* Pointer spotlight and soft tilt (React Bits SpotlightCard, Kokonut UI Spotlight Cards) */
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (finePointer && !reduced) {
-    const tiltTargets = document.querySelectorAll(".Card--spotlight, .Quote--spotlight, .ContactCard, .CatCard, .InfoTile");
-    tiltTargets.forEach((el) => {
-      el.addEventListener("pointermove", (event) => {
-        const rect = el.getBoundingClientRect();
-        const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-        const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
-        el.style.setProperty("--spot-x", (x * 100).toFixed(1) + "%");
-        el.style.setProperty("--spot-y", (y * 100).toFixed(1) + "%");
-        el.style.setProperty("--tilt-y", ((x - 0.5) * 7).toFixed(2) + "deg");
-        el.style.setProperty("--tilt-x", ((0.5 - y) * 5).toFixed(2) + "deg");
-      });
-      el.addEventListener("pointerleave", () => {
-        el.style.removeProperty("--spot-x");
-        el.style.removeProperty("--spot-y");
-        el.style.removeProperty("--tilt-x");
-        el.style.removeProperty("--tilt-y");
-      });
-    });
-  }
+const root = document.documentElement;
+const toggle = document.querySelector(".NavToggle");
+const nav = document.getElementById("site-nav");
+const inertTargets = [document.getElementById("main"), document.querySelector(".SiteFooter")].filter(Boolean);
+if (toggle && nav) {
+const setOpen = (open) => {
+root.classList.toggle("is-menu-open", open);
+toggle.setAttribute("aria-expanded", String(open));
+toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+inertTargets.forEach((el) => el.toggleAttribute("inert", open));
+if (open) {
+const first = nav.querySelector("a");
+if (first) first.focus();
+}
+};
+toggle.addEventListener("click", () => setOpen(!root.classList.contains("is-menu-open")));
+document.addEventListener("keydown", (event) => {
+if (!root.classList.contains("is-menu-open")) return;
+if (event.key === "Escape") {
+setOpen(false);
+toggle.focus();
+} else if (event.key === "Tab") {
+const links = Array.from(nav.querySelectorAll("a"));
+const last = links[links.length - 1];
+if (event.shiftKey && document.activeElement === links[0]) {
+event.preventDefault();
+toggle.focus();
+} else if (!event.shiftKey && document.activeElement === last) {
+event.preventDefault();
+toggle.focus();
+}
+}
+});
+nav.addEventListener("click", (event) => {
+if (event.target.closest("a") && root.classList.contains("is-menu-open")) setOpen(false);
+});
+}
+const hours = { 0: [6, 18], 1: null, 2: [6, 18], 3: [6, 18], 4: [6, 18], 5: [6, 18], 6: [6, 18] };
+const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const shortDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function nowInShop() {
+try {
+const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+const get = (type) => (parts.find((p) => p.type === type) || {}).value;
+const dayIdx = shortDays.indexOf(get("weekday"));
+const hour = Number(get("hour")) % 24;
+const minute = Number(get("minute"));
+if (dayIdx < 0 || Number.isNaN(hour) || Number.isNaN(minute)) return null;
+return { dayIdx, minutes: hour * 60 + minute };
+} catch (error) {
+return null;
+}
+}
+const fmtHour = (hour) => (hour % 12 === 0 ? 12 : hour % 12) + " " + (hour < 12 ? "AM" : "PM");
+function statusText(now) {
+const today = hours[now.dayIdx];
+if (today && now.minutes >= today[0] * 60 && now.minutes < today[1] * 60) return "Open now, closes at " + fmtHour(today[1]);
+for (let i = 0; i < 8; i++) {
+const d = (now.dayIdx + i) % 7;
+const span = hours[d];
+if (!span) continue;
+if (i === 0 && now.minutes >= span[0] * 60) continue;
+const dayLabel = i === 0 ? "today" : i === 1 ? "tomorrow" : dayNames[d];
+return "Closed now, opens " + dayLabel + " at " + fmtHour(span[0]);
+}
+return null;
+}
+const now = nowInShop();
+if (now) {
+const text = statusText(now);
+if (text) document.querySelectorAll("[data-open-status]").forEach((node) => { node.textContent = text; });
+document.querySelectorAll("[data-day]").forEach((row) => {
+row.classList.toggle("is-today", Number(row.getAttribute("data-day")) === now.dayIdx);
+});
+}
+const toolbar = document.querySelector("[data-menu-toolbar]");
+if (toolbar) {
+const chips = Array.from(toolbar.querySelectorAll("[data-filter]"));
+const tiles = Array.from(document.querySelectorAll(".CatTile[data-filter]"));
+const search = document.getElementById("menu-search");
+const count = document.querySelector("[data-menu-count]");
+const empty = document.querySelector("[data-menu-empty]");
+const clearButtons = Array.from(document.querySelectorAll("[data-menu-clear]"));
+const sections = Array.from(document.querySelectorAll("[data-section]"));
+const items = Array.from(document.querySelectorAll("[data-menu-item]"));
+const total = items.length;
+const state = { cat: "all", q: "" };
+const norm = (value) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+items.forEach((item) => { item.dataset.search = norm(item.textContent); });
+function apply() {
+let shown = 0;
+sections.forEach((section) => {
+const sectionCat = section.getAttribute("data-section");
+const catMatch = state.cat === "all" || state.cat === sectionCat;
+let visibleInSection = 0;
+section.querySelectorAll("[data-menu-item]").forEach((item) => {
+const textMatch = !state.q || item.dataset.search.includes(state.q);
+const show = catMatch && textMatch;
+item.hidden = !show;
+if (show) visibleInSection += 1;
+});
+section.hidden = visibleInSection === 0;
+shown += visibleInSection;
+});
+if (count) count.textContent = "Showing " + shown + " of " + total + " menu items";
+if (empty) empty.hidden = shown !== 0;
+chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip.getAttribute("data-filter") === state.cat)));
+tiles.forEach((tile) => tile.setAttribute("aria-current", String(tile.getAttribute("data-filter") === state.cat)));
+}
+function setCat(value) {
+state.cat = value;
+apply();
+}
+chips.forEach((chip) => chip.addEventListener("click", () => {
+setCat(chip.getAttribute("data-filter"));
+const list = document.getElementById("menu-list");
+if (list) list.scrollIntoView({ block: "start" });
+}));
+tiles.forEach((tile) => tile.addEventListener("click", (event) => {
+if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+const value = tile.getAttribute("data-filter");
+if (value === state.cat && state.cat !== "all") {
+setCat("all");
+} else {
+event.preventDefault();
+setCat(value);
+const list = document.getElementById("menu-list");
+if (list) list.scrollIntoView({ block: "start" });
+}
+}));
+if (search) {
+search.addEventListener("input", () => {
+state.q = norm(search.value.trim());
+apply();
+});
+}
+clearButtons.forEach((button) => button.addEventListener("click", () => {
+state.cat = "all";
+state.q = "";
+if (search) search.value = "";
+apply();
+if (search) search.focus();
+}));
+window.addEventListener("hashchange", () => {
+const id = location.hash.slice(1);
+if (!id) return;
+const section = document.querySelector('[data-section="' + CSS.escape(id) + '"]');
+if (section && state.cat !== "all" && state.cat !== id) setCat(id);
+});
+apply();
+}
 })();
