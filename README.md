@@ -2,7 +2,7 @@
 
 Five pages, one stylesheet, one small script. No build step, no external fonts, no libraries, no images to download.
 
-    index.html      Home: hero, menu overview (8 category cards), hours, review quotes, find us
+    index.html      Home: hero, menu overview (8 category cards), info tiles 3D, hours, review quotes, find us
     menu.html       Full menu: 50 entries in 8 sections with prices and sources
     donuts.html     What reviewers order, with prices; before you go; FAQ
     about.html      The shop at a glance, listing facts, Facebook and app ratings, reviews
@@ -89,6 +89,19 @@ on their own. Home: donut with sprinkles (turns), coffee cup with steam, map pin
 with straw. All motion is transform/opacity, transform-only, and off under
 `prefers-reduced-motion`.
 
+## Info tiles 3D
+
+Six fact tiles on the home page under "Yummm Donut at a glance": 4.9 from 468
+Google reviews; 6 AM to 6 PM, Tuesday to Sunday, closed Monday; phone
+(980) 981-8989; 2516 E Franklin Blvd, Ste 9, Gastonia, NC 28056; 50 menu items
+in 8 sections; and dine-in, in-store pickup and delivery through DoorDash,
+Grubhub, Uber Eats and order.online, with the second location at 624 Tyvola Rd,
+Ste 104, Charlotte. Every fact repeats what the rest of the site already
+states. Each tile is a back slab, a face and an icon layer at different
+translateZ, with its own float rhythm (6.4 s to 8.6 s), a pointer tilt on fine
+pointers and the icon layer lifting 40 px on hover. Pure CSS and inline SVG,
+off under reduced motion, contrast 5.7:1 or better on every tile.
+
 ## ASTryx rules, as far as this environment allows
 
 The Astryx CLI is React 19 + StyleX and needs npm, which this sandbox does not
@@ -102,7 +115,7 @@ template primitives rather than one-off layouts.
 
 - No raw hex or px in the stylesheet; all colours are tokens in :root.
 - No external fonts (system sans + system serif), no images, no libraries.
-  Weight: 5 HTML pages 9-37 KB each, CSS 47 KB, JS 7 KB.
+  Weight: 5 HTML pages 9-37 KB each, CSS 52 KB, JS 7 KB.
 - Multi-page with shared header and footer, `aria-current="page"`, one h1 per
   page, skip link, 44px targets, `:focus-visible` rings, native `<details>`
   FAQ, labelled tables, reduced-motion respected.
