@@ -1,5 +1,13 @@
 (() => {
 const root = document.documentElement;
+const head = document.head;
+if (head && !head.querySelector('link[href="assets/3d.css"]')) {
+const styleLink = document.createElement("link");
+styleLink.rel = "stylesheet";
+styleLink.href = "assets/3d.css";
+head.appendChild(styleLink);
+}
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const toggle = document.querySelector(".NavToggle");
 const nav = document.getElementById("site-nav");
 const inertTargets = [document.getElementById("main"), document.querySelector(".SiteFooter")].filter(Boolean);
@@ -124,9 +132,24 @@ if (value === state.cat && state.cat !== "all") {
 setCat("all");
 } else {
 event.preventDefault();
-setCat(value);
 const list = document.getElementById("menu-list");
-if (list) list.scrollIntoView({ block: "start" });
+const sectionHead = document.querySelector('[data-section="' + CSS.escape(value) + '"] .MenuHead');
+const go = () => {
+setCat(value);
+if (list) list.scrollIntoView({ block: "start", behavior: "instant" });
+};
+if (document.startViewTransition && sectionHead && !reduceMotion()) {
+tile.style.viewTransitionName = "cat-morph";
+const vt = document.startViewTransition(() => {
+tile.style.viewTransitionName = "";
+sectionHead.style.viewTransitionName = "cat-morph";
+go();
+});
+const done = () => { sectionHead.style.viewTransitionName = ""; tile.style.viewTransitionName = ""; };
+vt.finished.then(done, done);
+} else {
+go();
+}
 }
 }));
 if (search) {
@@ -149,5 +172,77 @@ const section = document.querySelector('[data-section="' + CSS.escape(id) + '"]'
 if (section && state.cat !== "all" && state.cat !== id) setCat(id);
 });
 apply();
+}
+
+const donutLayers = "<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>";
+const hero = document.querySelector(".Hero--home");
+if (hero && !hero.querySelector(".HeroStage")) {
+const stage = document.createElement("div");
+stage.className = "HeroStage";
+stage.setAttribute("aria-hidden", "true");
+stage.innerHTML = '<span class="HeroStage__ring HeroStage__ring--a"><i></i></span><span class="HeroStage__ring HeroStage__ring--b"><i></i></span><span class="Donut3D">' + donutLayers + "</span>";
+const heroInner = hero.querySelector(".Hero__inner");
+if (heroInner) hero.insertBefore(stage, heroInner); else hero.appendChild(stage);
+}
+document.querySelectorAll(".Closing").forEach((closing) => {
+if (closing.querySelector(".Orbit")) return;
+const orbit = document.createElement("div");
+orbit.className = "Orbit";
+orbit.setAttribute("aria-hidden", "true");
+orbit.innerHTML = '<span class="Orbit__ring Orbit__ring--a"><i></i></span><span class="Orbit__ring Orbit__ring--b"><i></i></span><span class="Orbit__ring Orbit__ring--c"><i></i></span><span class="Orbit__core"></span>';
+closing.insertBefore(orbit, closing.firstChild);
+});
+document.querySelectorAll(".MenuHead").forEach((menuHead) => {
+if (menuHead.querySelector(".MenuHead__donut")) return;
+const holder = document.createElement("span");
+holder.className = "MenuHead__donut";
+holder.setAttribute("aria-hidden", "true");
+holder.innerHTML = '<span class="DonutMini">' + donutLayers + "</span>";
+menuHead.appendChild(holder);
+});
+const trustBar = document.querySelector(".TrustBar");
+if (trustBar && !reduceMotion() && "IntersectionObserver" in window) {
+const items = Array.from(trustBar.querySelectorAll(".TrustBar__item"));
+const countUp = (el) => {
+const match = el.textContent.trim().match(/^(\d+(?:\.\d+)?)(.*)$/);
+if (!match) return;
+const target = parseFloat(match[1]);
+const decimals = (match[1].split(".")[1] || "").length;
+const suffix = match[2];
+const start = performance.now();
+const tick = (now) => {
+const p = Math.min(1, (now - start) / 1100);
+const eased = 1 - Math.pow(1 - p, 3);
+el.textContent = (target * eased).toFixed(decimals) + suffix;
+if (p < 1) requestAnimationFrame(tick);
+};
+requestAnimationFrame(tick);
+};
+trustBar.classList.add("is-ready");
+const barObserver = new IntersectionObserver((entries) => {
+entries.forEach((entry) => {
+if (!entry.isIntersecting) return;
+entry.target.classList.add("is-in");
+const value = entry.target.querySelector(".TrustBar__value");
+if (value) countUp(value);
+barObserver.unobserve(entry.target);
+});
+}, { threshold: 0.35 });
+items.forEach((item) => barObserver.observe(item));
+}
+if (!reduceMotion() && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+document.querySelectorAll(".CatTile").forEach((tile) => {
+tile.addEventListener("pointermove", (event) => {
+const rect = tile.getBoundingClientRect();
+const x = (event.clientX - rect.left) / rect.width - 0.5;
+const y = (event.clientY - rect.top) / rect.height - 0.5;
+tile.style.setProperty("--ry", (x * 14).toFixed(2) + "deg");
+tile.style.setProperty("--rx", (-y * 12).toFixed(2) + "deg");
+});
+tile.addEventListener("pointerleave", () => {
+tile.style.removeProperty("--ry");
+tile.style.removeProperty("--rx");
+});
+});
 }
 })();
