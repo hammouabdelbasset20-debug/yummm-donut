@@ -797,6 +797,98 @@ main > section {
 .IconLegend li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .IconLegend li::before { content: ""; inline-size: 0.375rem; block-size: 0.375rem; border: var(--stroke-hair) solid var(--color-accent); border-radius: 50%; }
 
+/* ---------- Info tiles 3D: real facts on raised plates (CSS only) ---------- */
+.InfoTiles { margin-block-start: var(--space-6); display: grid; grid-template-columns: 1fr; gap: var(--space-5); }
+@media (min-width: 40rem) { .InfoTiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .InfoTiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.InfoTile { display: grid; perspective: 62.5rem; perspective-origin: 50% 35%; }
+.InfoTile__tilt { display: grid; transform-style: preserve-3d; min-inline-size: 0; }
+.InfoTile__float { position: relative; display: flex; transform-style: preserve-3d; }
+.InfoTile__slab {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  background: var(--tile-base, var(--color-surface-alt));
+  border: var(--stroke-hair) solid var(--color-border-hair);
+  transform: translateZ(-1.5rem) translate(0.35rem, 0.5rem);
+  box-shadow: 0 1.125rem 1.875rem -0.75rem var(--color-shadow);
+}
+.InfoTile__face {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: var(--stroke-hair) solid var(--color-border-hair);
+  box-shadow: 0 0.625rem 1.25rem -0.625rem var(--color-shadow-soft);
+  transform-style: preserve-3d;
+}
+.InfoTile__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border-radius: var(--radius-round);
+  background: var(--tile-chip, var(--tint-glazed));
+  border: var(--stroke-hair) solid var(--color-border-hair);
+  color: var(--color-accent);
+  transform: translateZ(1.5rem);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+.InfoTile__icon svg { inline-size: 1.5rem; block-size: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.InfoTile__value {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.3vw + 1.5rem, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.InfoTile__value--text { font-size: clamp(1.375rem, 0.6vw + 1.15rem, 1.5rem); line-height: 1.22; letter-spacing: -0.01em; }
+.InfoTile__value a {
+  color: inherit;
+  text-decoration: none;
+  border-block-end: var(--stroke-hair) solid var(--color-border-hair);
+  transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+}
+.InfoTile__label { font-size: var(--text-small); line-height: 1.5; color: var(--color-text-muted); }
+.InfoTile__link {
+  margin-block-start: auto;
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--color-accent);
+  text-decoration: none;
+  border-block-end: var(--stroke-hair) solid transparent;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+.InfoTile--rating { --tile-duration: 6.4s; --tile-delay: 0s; --tile-lift: -0.5rem; --tile-base: var(--tint-special); --tile-chip: var(--tint-classic); }
+.InfoTile--hours { --tile-duration: 7.8s; --tile-delay: -2.1s; --tile-lift: -0.4375rem; --tile-base: var(--tint-glazed); --tile-chip: var(--tint-drinks); }
+.InfoTile--phone { --tile-duration: 8.6s; --tile-delay: -3.6s; --tile-lift: -0.5625rem; --tile-base: var(--tint-filled); --tile-chip: var(--tint-special); }
+.InfoTile--address { --tile-duration: 7s; --tile-delay: -1.4s; --tile-lift: -0.4375rem; --tile-base: var(--tint-big); --tile-chip: var(--tint-glazed); }
+.InfoTile--menu { --tile-duration: 8.2s; --tile-delay: -5s; --tile-lift: -0.5rem; --tile-base: var(--tint-boxes); --tile-chip: var(--tint-bites); }
+.InfoTile--order { --tile-duration: 7.3s; --tile-delay: -2.9s; --tile-lift: -0.46875rem; --tile-base: var(--tint-classic); --tile-chip: var(--tint-filled); }
+@media (prefers-reduced-motion: no-preference) {
+  .InfoTile__float { animation: info-float var(--tile-duration, 7s) var(--ease-travel) var(--tile-delay, 0s) infinite; }
+}
+@keyframes info-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, var(--tile-lift, -0.5rem), 0); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .InfoTile__tilt { transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 180ms var(--ease-standard); }
+  .InfoTile:hover .InfoTile__icon { transform: translateZ(2.5rem); }
+  .InfoTile__value a:hover { color: var(--color-accent); border-block-end-color: var(--color-accent); }
+  .InfoTile__link:hover { border-block-end-color: currentColor; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .InfoTile__float { animation: none; }
+  .InfoTile__icon, .InfoTile__tilt { transition: none; }
+}
+
 /* ---------- hours table (Astryx Table) ---------- */
 .Table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-body); }
 .Table caption { text-align: start; font-size: var(--text-label); font-weight: 500; color: var(--color-text-muted); padding-block-end: var(--space-3); }
@@ -1059,6 +1151,7 @@ main > section {
     translate: 0 0;
     filter: blur(0);
   }
+  .has-reveal .InfoTile.Reveal { filter: none; }
 }
 
 /* ---------- Anime.js SVG line draw: tick marks draw in once ---------- */
