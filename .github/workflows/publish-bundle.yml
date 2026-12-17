@@ -1,0 +1,27 @@
+name: publish-bundle
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-bundle.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download bundle
+        run: curl -fsSL --retry 3 -o /tmp/site.zip "[[file-download-link-NR83]]"
+      - name: Unpack and publish
+        run: |
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -q -o /tmp/site.zip -d /tmp/bundle
+          cp -R /tmp/bundle/yummm-donut/. .
+          rm -f og.png pally-test.txt
+          rm -rf .github
+          git config user.name "pally-bot"
+          git config user.email "pally-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Redesign Yummm Donut site: photo-led editorial layout, stock image set, new CSS"
+          git push
