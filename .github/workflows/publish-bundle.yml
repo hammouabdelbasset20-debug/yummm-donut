@@ -12,13 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Download bundle
-        run: curl -fsSL --retry 3 -o /tmp/site.zip "[[file-download-link-NR83]]"
+        run: curl -fsSL --retry 3 -o /tmp/site.zip "https://pally-userdata-prod-590256094407.s3.us-east-1.amazonaws.com/users/usr_01m9qxeqncb7pehcyg2ma3xtpp/files/yummm-donut.zip?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAYS3QBHTD2SNGPU36%2F20261217%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261217T222057Z&X-Amz-Expires=600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEPb%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLWVhc3QtMSJIMEYCIQCf0pi99SOe4FtloWSOmLLmr%2BBV3PEmtZaA5PZS7fO9VwIhAKxTgyPXm56ICecYQQST2WBZ4YERLfk%2FE%2BaXQJtIbt33KtoCCL7%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEQABoMNTkwMjU2MDk0NDA3IgyEaeaXLiGG1REgLEoqrgKrekL5zQiTrtOQyj9m9mMOBuff8V7TOd2YuoTBbyic4LlS6tSQlQfO1igAx4x%2F6qqm00wp%2BlbYbRT0isSi4p5TjtXfQ%2FhrsuvgUA6N%2BfcbqgT4LGgnZVLf4%2FayXRTmt6A2oXMRgQu27v6JCzzKIMBez5sAIAHaJxRDevMSBM39gTw20vekT7zv09FuwvE4NB5Pw7JSDpvhzjrlJHlid1w%2BY960ppQvMnoRC%2FI2TW23zgizzqlwAo78%2BSREa%2FejLJRVq0zs6PiaEJWET2r7F33iLLOapyJ7Fct8wdot5%2Bc84JBBEG65xhs6a%2FwUke%2F7HXgSqH6%2Fe6W1CBys8hy2Z%2BW%2BRNLQZg8LWuLaMDT%2FRvgNSVUdhuHw2KHVwOeDDI8NkDrue%2FdiMSINkvR7y4QdajD7r5HZBjqcAQOgmf4S5r42E4SeaKeuNjzMLSt7gfgsGWRTwBKe0pYzDFTkCv2WNkL78P2so8Km4dbHO9e08XHnwgZBb6A4bxr2asQnpdNg6Vw6VdWx%2FVDwraBAcysSzDANPJ3uBZmj7MBLkOeFuBfTL7ndwCadz9c5b1eb3uf0IkCsRYfhthqBLjHa%2BvJd5uCpUeTViM%2BVyD47Rxb6hGqJa6QUOg%3D%3D&X-Amz-Signature=89fdd1ee5516d014594e3cde2e82eb10bbb05eb3a0b8c3958a725b20c1e51f73&X-Amz-SignedHeaders=host&x-amz-checksum-crc32=AAAAAA%3D%3D&x-amz-sdk-checksum-algorithm=CRC32&x-id=PutObject"
       - name: Unpack and publish
         run: |
           rm -rf /tmp/bundle && mkdir -p /tmp/bundle
           unzip -q -o /tmp/site.zip -d /tmp/bundle
           cp -R /tmp/bundle/yummm-donut/. .
-          rm -f og.png pally-test.txt
+          rm -f og.png pally-test.txt linktest.txt
           rm -rf .github
           git config user.name "pally-bot"
           git config user.email "pally-bot@users.noreply.github.com"
