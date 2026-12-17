@@ -1,6 +1,6 @@
 # Yummm Donut — static site (MapBoost Local)
 
-Five pages, one stylesheet, one small script. No build step, no external fonts, no libraries, no images loaded by the pages (og.png is 19 KB and only for link previews).
+Five pages, one stylesheet, one small script. No build step, no external fonts, no libraries, no images loaded by the pages (og.png is 4 KB and only for link previews).
 
     index.html      Home: hero, trust bar, 8 category cards, 3D info tiles, hours, reviews, find us
     menu.html       Menu: 50 entries in 8 sections, 3D category tiles, filter + search, FAQ
