@@ -1,0 +1,40 @@
+name: Build social preview image
+
+on:
+  push:
+    paths:
+      - '.github/workflows/og-image.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: og-image
+  cancel-in-progress: true
+
+jobs:
+  og:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Install font and Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-urw-base35
+          python3 -m pip install --quiet pillow
+      - name: Build og.jpg
+        run: python3 tools/make_og.py og.jpg
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- og.jpg; then
+            echo "og.jpg unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add og.jpg
+          git commit -m "Regenerate og.jpg social preview [skip ci]"
+          git push origin HEAD:main
