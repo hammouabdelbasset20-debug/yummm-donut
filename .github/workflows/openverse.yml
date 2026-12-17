@@ -1,0 +1,113 @@
+name: openverse
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/openverse.yml'
+permissions:
+  contents: write
+jobs:
+  openverse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and build images
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 - <<'PY'
+          import io, json, os, urllib.parse, urllib.request
+          from PIL import Image, ImageDraw, ImageFont
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36"}
+          out = "assets/img"
+          os.makedirs(out, exist_ok=True)
+          QUERIES = {
+            "hero":    ("donuts black background", ["donut", "doughnut"]),
+            "glazed":  ("glazed donuts", ["glazed", "donut", "doughnut"]),
+            "special": ("frosted donuts sprinkles", ["donut", "doughnut", "sprinkle"]),
+            "filled":  ("filled donuts", ["jelly", "cream", "filled", "donut", "doughnut"]),
+            "drinks":  ("coffee and donuts", ["coffee", "donut", "doughnut"]),
+            "boxes":   ("box of donuts", ["box", "donut", "doughnut"]),
+            "holes":   ("donut holes", ["donut", "doughnut", "hole", "bite"]),
+            "band":    ("powdered donuts", ["powder", "sugar", "donut", "doughnut"]),
+          }
+          SPECS = {
+            "hero":    ((4,5),  [480,960,1440], 0.0, 74),
+            "glazed":  ((4,3),  [480,960],      0.5, 76),
+            "special": ((4,5),  [480,960],      0.45,74),
+            "filled":  ((4,5),  [480,960],      0.4, 74),
+            "drinks":  ((4,3),  [480,960],      0.5, 76),
+            "boxes":   ((4,5),  [480,960],      0.5, 76),
+            "holes":   ((4,5),  [480,960],      0.35,74),
+            "band":    ((16,9), [960,1440],     0.5, 72),
+          }
+          def fetch(url, timeout=40):
+              req = urllib.request.Request(url, headers=UA)
+              with urllib.request.urlopen(req, timeout=timeout) as r:
+                  return r.read()
+          def search(q):
+              url = "https://api.openverse.org/v1/images/?q=" + urllib.parse.quote(q) + "&license_type=commercial&page_size=20"
+              return json.loads(fetch(url).decode("utf-8", "replace")).get("results", [])
+          def crop_ratio(im, rw, rh, top_bias=0.5):
+              W, H = im.size; target = rw / rh
+              if W / H > target:
+                  nw = int(H * target); x = (W - nw) // 2
+                  return im.crop((x, 0, x + nw, H))
+              nh = int(W / target); y = int((H - nh) * top_bias)
+              return im.crop((0, y, W, y + nh))
+          originals = {}
+          for name, (q, words) in QUERIES.items():
+              results = search(q)
+              print("====", name, q, len(results))
+              chosen = None
+              for r in results:
+                  title = (r.get("title") or "").lower()
+                  w = r.get("width") or 0; h = r.get("height") or 0
+                  if any(k in title for k in words) and max(w, h) >= 700:
+                      chosen = r; break
+              if not chosen and results:
+                  chosen = results[0]
+              if not chosen:
+                  raise RuntimeError("no openverse result for " + name)
+              for r in results[:4]:
+                  print("  CAND", r.get("title", "")[:70], "|", r.get("creator"), "|", r.get("license"), "|", r.get("width"), "x", r.get("height"))
+              print("PICK", name, chosen.get("title"), "|", chosen.get("creator"), "|", chosen.get("license"), "|", chosen.get("url"))
+              raw = fetch(chosen["url"], 60)
+              im = Image.open(io.BytesIO(raw)).convert("RGB")
+              originals[name] = im
+              ratio, widths, tb, q0 = SPECS[name]
+              cropped = crop_ratio(im, ratio[0], ratio[1], tb)
+              for w in widths:
+                  h = round(cropped.height * w / cropped.width)
+                  rr = cropped.resize((w, h), Image.LANCZOS)
+                  for kval in (q0, q0-2, 70):
+                      buf = io.BytesIO(); rr.save(buf, "WEBP", quality=kval, method=6)
+                      if len(buf.getvalue()) / 1024 <= 118:
+                          break
+                  open(os.path.join(out, f"{name}-{w}.webp"), "wb").write(buf.getvalue())
+                  print("SAVED", name, w, h, kval, round(len(buf.getvalue())/1024, 1), "KB")
+          hero = crop_ratio(originals["hero"], 1200, 630, 0.10).resize((1200, 630), Image.LANCZOS)
+          alpha = Image.new("L", (1200, 630)); px = alpha.load()
+          for y in range(630):
+              for x in range(1200):
+                  px[x, y] = max(0, min(255, int(230 - (x / 1200) * 170 + (y / 630) * 30)))
+          dark = Image.new("RGB", (1200, 630), (18, 10, 8))
+          og = Image.composite(dark, hero, alpha.point(lambda a: int(a * 0.70)))
+          d = ImageDraw.Draw(og)
+          fb = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          fr = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+          f1 = ImageFont.truetype(fb, 128); f2 = ImageFont.truetype(fr, 32); f3 = ImageFont.truetype(fb, 26)
+          d.text((64, 120), "YUMMM", font=f1, fill=(251, 243, 228))
+          d.text((64, 248), "DONUT", font=f1, fill=(232, 178, 74))
+          d.text((66, 410), "Donuts and fresh coffee in Gastonia, NC", font=f2, fill=(251, 243, 228))
+          d.text((66, 470), "4.9 from 468 Google reviews  \u00b7  Open Tue\u2013Sun, 6 AM\u20136 PM", font=f3, fill=(240, 160, 180))
+          og.save("og.jpg", quality=84, optimize=True, progressive=True)
+          print("og", round(os.path.getsize("og.jpg") / 1024, 1), "KB")
+          PY
+      - name: Clean up and commit
+        run: |
+          rm -rf .github
+          git config user.name "pally-bot"
+          git config user.email "pally-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Replace stock photos with Openverse-sourced donut photos"
+          git push
