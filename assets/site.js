@@ -167,7 +167,7 @@
   /* Pointer spotlight and soft tilt (React Bits SpotlightCard, Kokonut UI Spotlight Cards) */
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   if (finePointer && !reduced) {
-    const tiltTargets = document.querySelectorAll(".Card--spotlight, .Quote--spotlight, .ContactCard, .CatCard");
+    const tiltTargets = document.querySelectorAll(".Card--spotlight, .Quote--spotlight, .ContactCard, .CatCard, .InfoTile");
     tiltTargets.forEach((el) => {
       el.addEventListener("pointermove", (event) => {
         const rect = el.getBoundingClientRect();
