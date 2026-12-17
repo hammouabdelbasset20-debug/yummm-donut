@@ -11,38 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Query DuckDuckGo images
+      - name: Probe public file URLs
         run: |
-          python3 - <<'PY'
-          import html, json, re, urllib.parse, urllib.request
-          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"}
-          QUERIES = {
-            "hero":    '"Close-up of a stack of delicious doughnuts with colorful sprinkles on a black background" pexels',
-            "glazed":  '"three stacked glazed donuts on a white plate indoors" pexels',
-            "special": '"An appetizing stack of colorful frosted donuts on a plate with a dark background" pexels',
-            "filled":  '"Delicious close-up of assorted doughnuts filled with cream and jam" pexels',
-            "drinks":  '"A couple of doughnuts on a plate next to a cup of coffee" unsplash',
-            "boxes":   '"A tempting collection of fresh glazed donuts in a box" pexels',
-            "holes":   '"Freshly baked golden donut holes stacked on a rustic wooden board" pexels',
-            "band":    '"Stack of fresh powdered donuts displayed on a wooden board with a dark background" pexels',
-          }
-          def fetch(url, headers=UA):
-              req = urllib.request.Request(url, headers=headers)
-              with urllib.request.urlopen(req, timeout=30) as r:
-                  return r.read()
-          for name, q in QUERIES.items():
-              try:
-                  page = fetch("https://duckduckgo.com/?q=" + urllib.parse.quote(q) + "&iax=images&ia=images").decode("utf-8", "replace")
-                  m = re.search(r'vqd=["\']?([0-9-]+)', page)
-                  if not m:
-                      print(name, "NO VQD", len(page)); continue
-                  vqd = m.group(1)
-                  url = "https://duckduckgo.com/i.js?l=us-en&o=json&q=" + urllib.parse.quote(q) + "&vqd=" + vqd + "&f=,,,&p=1"
-                  h = dict(UA); h["Referer"] = "https://duckduckgo.com/"
-                  data = json.loads(fetch(url, h).decode("utf-8", "replace"))
-                  print("====", name, len(data.get("results", [])))
-                  for r in data.get("results", [])[:6]:
-                      print("  ", r.get("title", "")[:80], "|", r.get("image", "")[:160])
-              except Exception as e:
-                  print(name, "ERR", repr(e))
-          PY
+          base="https://pally-userdata-prod-590256094407.s3.us-east-1.amazonaws.com/users/usr_01m9qxeqncb7pehcyg2ma3xtpp/files"
+          echo "zip: $(curl -s -o /tmp/t.zip -w '%{http_code} %{size_download}' "$base/yummm-donut.zip")"
+          echo "img: $(curl -s -o /tmp/i.webp -w '%{http_code} %{size_download}' "$base/yummm-donut/assets/img/hero-960.webp")"
+          echo "done"
