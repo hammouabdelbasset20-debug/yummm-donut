@@ -1,0 +1,69 @@
+name: final
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/final.yml'
+permissions:
+  contents: write
+jobs:
+  final:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build responsive variants
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 - <<'PY'
+          import io, os
+          from PIL import Image, ImageDraw, ImageFont
+          out = "assets/img"
+          def save(im, name, q):
+              buf = io.BytesIO(); im.save(buf, "WEBP", quality=q, method=6)
+              open(f"{out}/{name}.webp", "wb").write(buf.getvalue())
+              print(name, im.size, round(len(buf.getvalue())/1024, 1), "KB")
+          for n in ["hero", "glazed", "filled", "drinks", "boxes"]:
+              im = Image.open(f"{out}/{n}-960.webp").convert("RGB")
+              w = 480; h = round(im.height * w / im.width)
+              save(im.resize((w, h), Image.LANCZOS), f"{n}-480", 72)
+          hero = Image.open(f"{out}/hero-960.webp").convert("RGB")
+          save(hero.resize((1440, 1440), Image.LANCZOS), "hero-1440", 70)
+          # special reuses the hero photo (colorful sprinkled stack)
+          save(hero, "special-960", 70)
+          save(hero.resize((480, 480), Image.LANCZOS), "special-480", 72)
+          # holes reuses the filled donut photo
+          filled = Image.open(f"{out}/filled-960.webp").convert("RGB")
+          save(filled, "holes-960", 70)
+          save(filled.resize((480, 480), Image.LANCZOS), "holes-480", 72)
+          # band: 16:9 crop of hero
+          band = hero.crop((0, 240, 960, 780))
+          save(band, "band-960", 72)
+          save(band.resize((1440, 810), Image.LANCZOS), "band-1440", 72)
+          og = hero.resize((1200, 1200), Image.LANCZOS).crop((0, 285, 1200, 915))
+          alpha = Image.new("L", (1200, 630)); px = alpha.load()
+          for y in range(630):
+              for x in range(1200):
+                  px[x, y] = max(0, min(255, int(230 - (x / 1200) * 170 + (y / 630) * 30)))
+          dark = Image.new("RGB", (1200, 630), (16, 9, 7))
+          og = Image.composite(dark, og, alpha.point(lambda a: int(a * 0.70)))
+          d = ImageDraw.Draw(og)
+          fb = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          fr = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+          f1 = ImageFont.truetype(fb, 128); f2 = ImageFont.truetype(fr, 32); f3 = ImageFont.truetype(fb, 26)
+          d.text((64, 120), "YUMMM", font=f1, fill=(251, 243, 228))
+          d.text((64, 248), "DONUT", font=f1, fill=(232, 178, 74))
+          d.text((66, 410), "Donuts and fresh coffee in Gastonia, NC", font=f2, fill=(251, 243, 228))
+          d.text((66, 470), "4.9 from 468 Google reviews  \u00b7  Open Tue\u2013Sun, 6 AM\u20136 PM", font=f3, fill=(240, 160, 180))
+          og.save("og.jpg", quality=84, optimize=True, progressive=True)
+          print("og", round(os.path.getsize("og.jpg") / 1024, 1), "KB")
+          PY
+          sed -i 's/Stock photo of four frosted donuts, pink and chocolate with sprinkles, stacked on a dark plate/Stock photo of a stack of pink, chocolate and vanilla sprinkled donuts on a black background/g' *.html
+          ls -l assets/img | tail -n +2
+      - name: Clean up and commit
+        run: |
+          rm -rf .github
+          git config user.name "pally-bot"
+          git config user.email "pally-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Build 480/1440 image variants and refresh og.jpg"
+          git push
