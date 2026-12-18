@@ -41,6 +41,14 @@
     });
   }
 
+  // Mobile call and directions bar, shown after a short scroll
+  const bar = document.querySelector(".MobileBar");
+  if (bar) {
+    const syncBar = () => bar.classList.toggle("is-on", window.scrollY > 260);
+    syncBar();
+    window.addEventListener("scroll", syncBar, { passive: true });
+  }
+
   // Open / closed status in the shop's own timezone
   const hours = { 0: [6, 18], 1: null, 2: [6, 18], 3: [6, 18], 4: [6, 18], 5: [6, 18], 6: [6, 18] };
   const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -75,13 +83,21 @@
   const now = nowInShop();
   if (now) {
     const text = statusText(now);
-    if (text) document.querySelectorAll("[data-open-status]").forEach((node) => { node.textContent = text; });
+    if (text) {
+      document.querySelectorAll("[data-open-status]").forEach((node) => { node.textContent = text; });
+      const isOpen = /^Open/.test(text);
+      document.querySelectorAll("[data-open-badge]").forEach((badge) => {
+        badge.textContent = text;
+        badge.classList.toggle("is-open", isOpen);
+        badge.classList.toggle("is-closed", !isOpen);
+      });
+    }
     document.querySelectorAll("[data-day]").forEach((row) => {
       row.classList.toggle("is-today", Number(row.getAttribute("data-day")) === now.dayIdx);
     });
   }
 
-  // Menu filter, search and category tiles
+  // Menu filter, search, section counts, URL hash state and category tiles
   const toolbar = document.querySelector("[data-menu-toolbar]");
   if (toolbar) {
     const chips = Array.from(toolbar.querySelectorAll("[data-filter]"));
@@ -95,6 +111,13 @@
     const total = items.length;
     const state = { cat: "all", q: "" };
     const norm = (value) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const sectionIds = sections.map((s) => s.getAttribute("data-section"));
+    const hashCat = () => {
+      let id = "";
+      try { id = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch (e) { id = ""; }
+      return sectionIds.includes(id) ? id : "all";
+    };
+    if (hashCat() !== "all") state.cat = hashCat();
     items.forEach((item) => { item.dataset.search = norm(item.textContent); });
     function apply() {
       let shown = 0;
@@ -102,13 +125,21 @@
         const sectionCat = section.getAttribute("data-section");
         const catMatch = state.cat === "all" || state.cat === sectionCat;
         let visibleInSection = 0;
-        section.querySelectorAll("[data-menu-item]").forEach((item) => {
+        const sectionItems = section.querySelectorAll("[data-menu-item]");
+        sectionItems.forEach((item) => {
           const textMatch = !state.q || item.dataset.search.includes(state.q);
           const show = catMatch && textMatch;
           item.hidden = !show;
           if (show) visibleInSection += 1;
         });
         section.hidden = visibleInSection === 0;
+        const sectionTotal = sectionItems.length;
+        const counter = section.querySelector("[data-section-count]");
+        if (counter) {
+          counter.textContent = state.q || state.cat !== "all"
+            ? "Showing " + visibleInSection + " of " + sectionTotal + " items"
+            : sectionTotal + (sectionTotal === 1 ? " item" : " items");
+        }
         shown += visibleInSection;
       });
       if (count) count.textContent = "Showing " + shown + " of " + total + " menu items";
@@ -116,9 +147,14 @@
       chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip.getAttribute("data-filter") === state.cat)));
       tiles.forEach((tile) => tile.setAttribute("aria-current", String(tile.getAttribute("data-filter") === state.cat)));
     }
+    function syncHash(value) {
+      if (!window.history || !history.replaceState) return;
+      try { history.replaceState(null, "", value === "all" ? location.pathname + location.search : "#" + value); } catch (e) {}
+    }
     function setCat(value) {
       state.cat = value;
       apply();
+      syncHash(value);
     }
     chips.forEach((chip) => chip.addEventListener("click", () => {
       setCat(chip.getAttribute("data-filter"));
@@ -127,29 +163,29 @@
     }));
     tiles.forEach((tile) => tile.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
       const value = tile.getAttribute("data-filter");
       if (value === state.cat && state.cat !== "all") {
         setCat("all");
-      } else {
-        event.preventDefault();
-        const list = document.getElementById("menu-list");
-        const sectionHead = document.querySelector('[data-section="' + CSS.escape(value) + '"] .MenuHead');
-        const go = () => {
-          setCat(value);
-          if (list) list.scrollIntoView({ block: "start", behavior: "instant" });
-        };
-        if (document.startViewTransition && sectionHead && !reduceMotion()) {
-          tile.style.viewTransitionName = "cat-morph";
-          const vt = document.startViewTransition(() => {
-            tile.style.viewTransitionName = "";
-            sectionHead.style.viewTransitionName = "cat-morph";
-            go();
-          });
-          const done = () => { sectionHead.style.viewTransitionName = ""; tile.style.viewTransitionName = ""; };
-          vt.finished.then(done, done);
-        } else {
+        return;
+      }
+      const list = document.getElementById("menu-list");
+      const sectionHead = document.querySelector('[data-section="' + CSS.escape(value) + '"] .MenuHead');
+      const go = () => {
+        setCat(value);
+        if (list) list.scrollIntoView({ block: "start", behavior: "instant" });
+      };
+      if (document.startViewTransition && sectionHead && !reduceMotion()) {
+        tile.style.viewTransitionName = "cat-morph";
+        const vt = document.startViewTransition(() => {
+          tile.style.viewTransitionName = "";
+          sectionHead.style.viewTransitionName = "cat-morph";
           go();
-        }
+        });
+        const done = () => { sectionHead.style.viewTransitionName = ""; tile.style.viewTransitionName = ""; };
+        vt.finished.then(done, done);
+      } else {
+        go();
       }
     }));
     if (search) {
@@ -163,13 +199,15 @@
       state.q = "";
       if (search) search.value = "";
       apply();
+      syncHash("all");
       if (search) search.focus();
     }));
     window.addEventListener("hashchange", () => {
-      const id = location.hash.slice(1);
-      if (!id) return;
-      const section = document.querySelector('[data-section="' + CSS.escape(id) + '"]');
-      if (section && state.cat !== "all" && state.cat !== id) setCat(id);
+      const next = hashCat();
+      if (next !== state.cat) {
+        state.cat = next;
+        apply();
+      }
     });
     apply();
   }
