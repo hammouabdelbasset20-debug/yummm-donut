@@ -411,3 +411,102 @@ body{
 .CatTile__plate{box-shadow:0 1rem 1.4rem -.7rem rgba(70,40,20,.35)}
 .TrustBar__list{perspective:60rem}
 .PhotoBand__inner::before{animation:sheet-drift 9s var(--ease-travel) infinite}
+
+/* ---------- 18 December 2026: elegant black accent layer ----------
+   Deep warm black #0B0908 on the header, footer, quote photo band and closing band,
+   black-and-gold buttons, chips and badges, and a thin black hairline around the white
+   round photo frames (white + black double frame). The cream #FFF9F0 page stays.
+   Contrast on #0B0908: cream #FFF9F0 19.0:1, gold #F6D28A 13.7:1, muted #D8C6B2 12.0:1,
+   muted light #E3D2BF 13.5:1, pink #F4C2CE 11.0:1, border #7D6B57 3.9:1 (3:1 min for borders).
+   Gold text on #0B0908 13.7:1; black #0B0908 text on gold #E4AE4B 9.4:1. */
+:root{
+  --black:#0B0908;--black-2:#151110;
+  --on-black:#FFF9F0;--on-black-2:#D8C6B2;--on-black-3:#E3D2BF;
+  --gold-on-black:#F6D28A;--line-on-black:#7D6B57;
+}
+.SkipLink{background:#F6D28A;color:#0B0908}
+
+/* ---------- Header: black band, cream wordmark, gold CTA ---------- */
+.SiteHeader{background:#0B0908;border-block-end:1px solid var(--line-on-black);box-shadow:0 .6rem 1.4rem -1rem rgba(0,0,0,.6);color:var(--on-black)}
+.SiteHeader .Brand__logo{filter:drop-shadow(0 .3rem .55rem rgba(0,0,0,.55))}
+.SiteHeader .Wordmark::after,.SiteFooter .Wordmark::after{border-block-start-color:rgba(246,210,138,.4);border-block-end-color:rgba(246,210,138,.85)}
+.SiteHeader .Wordmark__rest,.SiteFooter .Wordmark__rest{color:var(--on-black)}
+.SiteHeader .Wordmark__y,.SiteFooter .Wordmark__y{color:var(--gold-on-black)}
+.SiteHeader .Wordmark__donut,.SiteFooter .Wordmark__donut{color:#F4A9C0}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .SiteHeader .Wordmark__y,.SiteFooter .Wordmark__y{background:linear-gradient(180deg,#FFE9BC 0%,#F2C673 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+  .SiteHeader .Wordmark__donut,.SiteFooter .Wordmark__donut{background:linear-gradient(180deg,#FFB3C8 0%,#F58CAE 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+}
+.SiteHeader .Button--primary{background:linear-gradient(180deg,#F8D48C 0%,#E4AE4B 100%);border-color:#D9A447;color:#0B0908;box-shadow:0 .5rem 1rem -.7rem rgba(0,0,0,.65)}
+.SiteHeader .Button--primary:hover{background:linear-gradient(180deg,#FFE2A6 0%,#EFBC5C 100%);border-color:#F6D28A;color:#0B0908}
+.NavToggle{background:rgba(255,249,240,.06);border:1.5px solid var(--line-on-black);color:var(--on-black)}
+.SiteNav{background:#0B0908;color:var(--on-black)}
+.SiteNav__link{color:var(--on-black);border-block-end-color:rgba(255,249,240,.2)}
+.SiteNav__link[aria-current="page"]{color:var(--gold-on-black)}
+.SiteNav__link:hover{color:var(--gold-on-black)}
+@media (min-width:48rem){
+  .SiteNav{background:none;color:var(--on-black)}
+  .SiteNav__link{border-block-end-color:transparent}
+  .SiteNav__link[aria-current="page"]{color:var(--on-black);border-block-end-color:var(--gold-on-black)}
+  .SiteNav__link:hover{color:var(--gold-on-black)}
+  .SiteNav__link[aria-current="page"]:hover{color:var(--on-black)}
+}
+.SiteHeader :focus-visible,.SiteNav :focus-visible,.PhotoBand :focus-visible,.Closing :focus-visible,.SiteFooter :focus-visible,.Button--primary:focus-visible{outline-color:var(--gold-on-black)}
+.SiteHeader .Button--primary:focus-visible,.SiteHeader .Button--primary:hover:focus-visible{outline-color:var(--on-black)}
+.SiteFooter:focus-visible,.Closing:focus-visible,.PhotoBand:focus-visible{outline-color:var(--gold-on-black)}
+
+/* ---------- Buttons, chips, badges: black with gold on the cream page ---------- */
+.Button--primary{background:linear-gradient(180deg,#1C1613 0%,#0B0908 100%);border-color:var(--line-on-black);color:var(--gold-on-black);box-shadow:0 .6rem 1.2rem -.7rem rgba(11,9,8,.65)}
+.Button--primary:hover{background:linear-gradient(180deg,#2A211C 0%,#151110 100%);border-color:var(--gold-on-black);color:#FFE9BC}
+.Button--ghostDark{background:rgba(255,249,240,.06);border-color:var(--line-on-black);color:var(--on-black)}
+.Button--ghostDark:hover{background:rgba(246,210,138,.14);border-color:var(--gold-on-black);color:var(--on-black)}
+.FilterChip[aria-pressed="true"]{background:#0B0908;border-color:#0B0908;color:var(--gold-on-black)}
+.FilterChip[aria-pressed="false"]:hover{border-color:#0B0908;color:#0B0908}
+.Badge,.Section--dark .Badge,.Section--plum .Badge,.Closing .Badge{background:#0B0908;border-color:var(--line-on-black);color:var(--gold-on-black)}
+.Badge::before{background:var(--gold-on-black)}
+
+/* ---------- Home hero: black review stamp ---------- */
+.Hero__stamp{background:#0B0908;border-color:var(--line-on-black);color:var(--on-black);box-shadow:0 .5rem 1rem -.8rem rgba(0,0,0,.5)}
+.Hero__stamp span{color:var(--gold-on-black)}
+
+/* ---------- White round frames: white border + thin black hairline ---------- */
+.Hero__img{box-shadow:0 0 0 1.5px #0B0908,0 1.5rem 2.5rem -1.25rem rgba(70,40,20,.5)}
+.CaseCard{box-shadow:0 1.5rem 2.25rem -1.5rem rgba(70,40,20,.42),0 0 0 1.5px #0B0908}
+.CaseCard .CaseCard__media{box-shadow:0 0 0 1.5px #0B0908,0 .9rem 1.5rem -.85rem rgba(70,40,20,.5)}
+.PageHead__media,.EditorialFigure img{box-shadow:0 0 0 1.5px #0B0908,0 1.5rem 2.5rem -1.25rem rgba(70,40,20,.5)}
+
+/* ---------- Quote photo band: black background, white text ---------- */
+.PhotoBand{
+  background:radial-gradient(38rem 26rem at 88% 10%,rgba(246,210,138,.16),transparent 62%),radial-gradient(30rem 22rem at 4% 96%,rgba(244,169,192,.12),transparent 60%),#0B0908;
+  color:var(--on-black);border-block:1px solid var(--line-on-black);
+}
+.PhotoBand .PhotoBand__quote{color:var(--on-black)}
+.PhotoBand .PhotoBand__by{color:var(--on-black-2)}
+.PhotoBand__inner::before,.PhotoBand__inner::after{background:rgba(255,249,240,.04);border-color:rgba(246,210,138,.45)}
+.PhotoBand .PhotoBand__img{border:9px solid #FFFFFF;box-shadow:0 0 0 3px #0B0908,0 0 0 4.5px #D9B466,0 1.5rem 2.5rem -1rem rgba(0,0,0,.8)}
+
+/* ---------- Closing band: black background, cream text, gold accents ---------- */
+.Closing{
+  background:radial-gradient(42rem 30rem at 84% 18%,rgba(246,210,138,.16),transparent 62%),radial-gradient(32rem 24rem at 6% 100%,rgba(244,169,192,.12),transparent 66%),#0B0908;
+  color:var(--on-black);border-block-start:1px solid var(--line-on-black);
+}
+.Closing h2{color:var(--on-black)}
+.Closing .Text--lead{color:var(--on-black-3)}
+.Closing .Text--muted,.Closing .Label{color:var(--on-black-2)}
+.Closing .StatusLine,.Closing .SectionIndex{color:var(--gold-on-black)}
+.Closing .Link{color:var(--on-black);border-block-end-color:var(--line-on-black)}
+.Closing .Link:hover{color:var(--gold-on-black);border-block-end-color:var(--gold-on-black)}
+.Closing .Orbit__ring{border-color:rgba(246,210,138,.55)}
+.Closing .Orbit__ring--b{border-color:rgba(255,249,240,.3)}
+.Closing .Orbit__ring--c{border-color:rgba(246,210,138,.7)}
+.Closing .Orbit__ring>i{background:var(--gold-on-black);box-shadow:0 0 .7rem rgba(246,210,138,.8)}
+.Closing .Orbit__ring--b>i{background:#F4A9C0}
+
+/* ---------- Footer: black band, cream text ---------- */
+.SiteFooter{background:#0B0908;color:var(--on-black);border-block-start:1px solid var(--line-on-black)}
+.SiteFooter__logo{filter:drop-shadow(0 .3rem .6rem rgba(0,0,0,.6))}
+.SiteFooter .Text--muted,.SiteFooter__note{color:var(--on-black-2)}
+.SiteFooter__note--stock{color:#F4C2CE;border-inline-start-color:var(--gold-on-black)}
+.SiteFooter__nav a{color:var(--on-black)}
+.SiteFooter .Link{color:var(--on-black);border-block-end-color:var(--line-on-black)}
+.SiteFooter__nav a:hover,.SiteFooter .Link:hover{color:var(--gold-on-black);border-block-end-color:var(--gold-on-black)}
