@@ -1,4 +1,4 @@
-name: Build social preview image
+name: Build social preview and icons
 
 on:
   push:
@@ -25,16 +25,29 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-urw-base35
           python3 -m pip install --quiet pillow
-      - name: Build og.jpg
-        run: python3 tools/make_og.py og.jpg
+      - name: Build og.jpg and icons
+        run: |
+          python3 tools/make_og.py og.jpg
+          python3 tools/make_icons.py
+      - name: Sync page theme colour and round image sizes
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          for path in pathlib.Path('.').glob('*.html'):
+              text = path.read_text(encoding='utf-8')
+              text = text.replace('<meta name="theme-color" content="#050505">', '<meta name="theme-color" content="#FFF9F0">')
+              text = text.replace('sizes="(min-width:64rem) 34vw, 96vw"', 'sizes="(min-width:64rem) 22rem, 78vw"')
+              text = text.replace('sizes="(min-width:64rem) 60vw, 96vw"', 'sizes="(min-width:64rem) 22rem, 78vw"')
+              path.write_text(text, encoding='utf-8')
+          PY
       - name: Commit if changed
         run: |
-          if git diff --quiet -- og.jpg; then
-            echo "og.jpg unchanged"
+          if git diff --quiet; then
+            echo "nothing changed"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add og.jpg
-          git commit -m "Regenerate og.jpg social preview [skip ci]"
+          git add -A
+          git commit -m "Build cream-theme og.jpg, icons and page meta"
           git push origin HEAD:main
