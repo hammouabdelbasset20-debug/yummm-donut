@@ -10,13 +10,15 @@ Published with GitHub Pages: https://hammouabdelbasset20-debug.github.io/yummm-d
 - `about.html` — shop facts, listing details, Facebook/ordering ratings, reviews.
 - `contact.html` — phone, address, hours, accessibility.
 
-## Build notes (December 2026 redesign)
-- Base stylesheet `assets/site.css` plus the 3D motion layer `assets/3d.css` and the dark theme overrides `assets/theme.css`, all linked as static stylesheets in every page `<head>`, and one small script (`assets/site.js`). No external fonts, libraries, CDNs or trackers; system font stack only.
-- Theme (17 December 2026): black luxury dark mode. Page `#050505`, cards `#0D0B0A`, alt blocks `#14100E`, plum band `#1A0811`, cream text `#F8F0E2`, gold `#E8B45C`/`#F6CE86`, berry `#F26A96` text and `#A61D44` fill, pink `#F4A9C0`, component borders `#6B5F55` (3.3:1 on black).
-- Logo and wordmark: hand-drawn SVG donut-and-Y mark at `assets/logo.svg` (header 44 px, footer 56 px), simplified `assets/logo-mark.svg` for the wordmark dot and the SVG favicon, PNG fallbacks `favicon-16.png`, `favicon-32.png`, `favicon-48.png`, `apple-touch-icon.png`. The wordmark is CSS only (system condensed stack, gold Y, pink "Donut", small donut dot, double gold rule).
+## Build notes (18 December 2026 redesign)
+- Base stylesheet `assets/site.css` plus the 3D motion layer `assets/3d.css` and the warm cream theme `assets/theme.css`, all linked as static stylesheets in every page `<head>`, and one small script (`assets/site.js`). No external fonts, libraries, CDNs or trackers; system font stack only.
+- Theme (18 December 2026): warm cream `#FFF9F0` page, `#FFF2E4` alt blocks, white `#FFFFFF` cards and footer, ink `#2A1710` (16.3:1), muted `#5E4030` (8.9:1), berry `#A61D44` (7.0:1, fill with `#FFF8EE` text 6.9:1), gold ink `#7A5410` (6.5:1), strong borders `#9C8471` (3.4:1). Accents: berry, strawberry pink, gold and chocolate.
+- Frames: every photo sits in a thick white circular frame with a soft shadow (home hero, category cards, quote band, donuts page head, about figure); cards have large radii, white borders/pill buttons.
+- Logo and wordmark: hand-drawn SVG donut-and-Y mark at `assets/logo.svg` with a 4-unit safe margin inside the 64-unit viewBox (header 46 px, 44 px under 420 px wide, footer 40 px), simplified `assets/logo-mark.svg` for the wordmark dot and the SVG favicon, PNG fallbacks `favicon-16.png`, `favicon-32.png`, `favicon-48.png`, `apple-touch-icon.png`. The wordmark is CSS only (system condensed stack, gold Y, berry "Donut", small donut dot, double gold rule). The hero brand name scales with the viewport so it is never clipped on phones.
 - 3D elements (hero donut stage, category cubes, section-head donuts, quote sheets, closing orbit, flipping trust bar numbers) are real HTML and animate in pure CSS; the script only handles the mobile nav, open/closed status, menu filter/search and pointer tilt. All motion stops under `prefers-reduced-motion`.
 - Home hero image is preloaded (`fetchpriority="high"`); every other image is `loading="lazy"` with `width`/`height` and a `srcset`.
 - Photos live in `assets/img/`, WebP, widths 480/960/1440, quality 70–76, each file under 120 KB.
+- `og.jpg` and the favicons are built by `tools/make_og.py` and the logo script; the social preview is 1200x630 on the cream theme.
 
 ## Stock photos (illustrations, not the shop's own)
 The site marks every photo as a stock illustration in its alt text and in the footer; the owner's own photos are meant to replace them.
