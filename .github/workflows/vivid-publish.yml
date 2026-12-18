@@ -1,0 +1,71 @@
+name: Vivid colour and motion round
+
+on:
+  push:
+    paths:
+      - '.github/workflows/vivid-publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vivid-publish
+  cancel-in-progress: true
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch pages, stylesheet links and README
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          items=[("gold","Glazed"),("pink","Classic"),("berry","Special"),("purple","Filled"),("orange","Big donuts"),("green","Donut holes"),("blue","Boxes"),("sky","Drinks")]
+          chips=''.join('<i class="Ribbon__chip Rb--%s">%s</i>' % (k, n) for k, n in items)
+          s='<span class="Ribbon__set">'+chips+'</span>'
+          ribbon=('<div class="Ribbon" aria-hidden="true">'
+                  '<div class="Ribbon__row Ribbon__row--a"><div class="Ribbon__track">'+s+s+'</div></div>'
+                  '<div class="Ribbon__row Ribbon__row--b"><div class="Ribbon__track">'+s+s+'</div></div>'
+                  '</div>')
+          pages={'index.html':'PageHome','menu.html':'PageMenu','gallery.html':'PageGallery','donuts.html':'PageDonuts','about.html':'PageAbout','contact.html':'PageContact'}
+          for f, cls in pages.items():
+              p = pathlib.Path(f)
+              t = p.read_text(encoding='utf-8')
+              if 'assets/vivid.css?v=3' in t:
+                  continue
+              t = t.replace('<link rel="stylesheet" href="assets/site.css">', '<link rel="stylesheet" href="assets/site.css?v=3">')
+              t = t.replace('<link rel="stylesheet" href="assets/3d.css">', '<link rel="stylesheet" href="assets/3d.css?v=3">')
+              t = t.replace('<link rel="stylesheet" href="assets/theme.css">', '<link rel="stylesheet" href="assets/theme.css?v=3">\n<link rel="stylesheet" href="assets/vivid.css?v=3">')
+              t = t.replace('<script src="assets/site.js" defer></script>', '<script src="assets/site.js?v=3" defer></script>')
+              t = re.sub(r'<body id="top"([^>]*)>', lambda m: '<body id="top" class="' + cls + '"' + m.group(1) + '>', t, count=1)
+              if 'class="Ribbon"' not in t:
+                  if f == 'index.html':
+                      marker = '<section class="Section" id="menu"'
+                      i = t.index(marker)
+                      t = t[:i] + ribbon + '\n' + t[i:]
+                  else:
+                      i = t.index('<main id="main">')
+                      j = t.index('</section>', i) + len('</section>')
+                      t = t[:j] + '\n' + ribbon + t[j:]
+              p.write_text(t, encoding='utf-8')
+          readme = pathlib.Path('README.md')
+          rt = readme.read_text(encoding='utf-8')
+          if 'Vivid colour and motion round' not in rt:
+              rt = rt.rstrip() + "\n\n- Vivid colour and motion round (18 December 2026): new layer `assets/vivid.css` (20.2 KB raw, 5.2 KB gzipped) linked after `theme.css` in every page, all four sheets and `site.js` carry `?v=3` to break the phone's cached copy. Colours: per-section palette keeping the cream, black, gold, berry and pink frame, adding pistachio green `#237A43`, orange `#B84A0C`, violet `#6D3FA6`, blue `#235FA8` and sky `#0A6E93` as badge, border and tint colours: Glazed gold, Classic pink, Special berry, Filled violet, Big donuts orange, Donut holes green, Boxes blue, Drinks sky. Every menu section has its own light tint and soft gradient between sections, the home page alternates gold-pink, sky-green, violet-pink, green-gold, pink-violet and sky-gold gradients, and cards, tiles, menu rows, gallery frames and trust-bar figures carry colour chips. Contrast kept above 4.5:1 for text (section inks 6.3-8.0:1 on their tints, badge text 4.9-8.2:1, ribbon text on black 10.2-13.7:1, ink 14.8-15.9:1 on tints) and 3:1 for borders. Motion (all self-running, no touch needed, all stopped under `prefers-reduced-motion`): a sliding eight-colour strip on the header, a multicolour reading progress bar, word-by-word h1 entrance, a two-row category ribbon running in opposite directions, drifting sprinkles in the hero, a light sweep and gentle swing on the round photos, pulsing section badges and chapter dots, a rotating rainbow ring behind each section head and a rotating sunburst behind compact heroes, floating cards and tiles, figures that count up when in view, a breathing gold-pink glow under the main buttons, plus the existing 3D donuts, orbit rings and steam. Rebuilt from React Bits, Kokonut UI, Anime.js, Motion and bklit UI patterns as plain CSS and about 90 lines of script (no library, no CDN). Sizes: all CSS 138.3 KB raw (30.5 KB gzipped), `site.js` 14.8 KB raw (4.5 KB gzipped).\n"
+              readme.write_text(rt, encoding='utf-8')
+          PY
+      - name: Commit and push
+        run: |
+          if git diff --quiet; then
+            echo "nothing changed"
+            exit 0
+          fi
+          git config user.name "pally-bot"
+          git config user.email "pally-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Vivid colour and motion round: per-section colours, more self-running motion, cache-busted CSS"
+          git push origin HEAD:main
