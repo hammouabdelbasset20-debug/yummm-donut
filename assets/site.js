@@ -243,4 +243,99 @@
       });
     });
   }
+
+  // Vivid motion layer, 18 December 2026: reading bar, word-by-word titles, photo sheen, counting figures
+  const readingBar = document.createElement("div");
+  readingBar.className = "ReadBar";
+  readingBar.setAttribute("aria-hidden", "true");
+  readingBar.appendChild(document.createElement("i"));
+  document.body.prepend(readingBar);
+  const readingFill = readingBar.firstChild;
+  const syncReading = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    readingFill.style.transform = "scaleX(" + p.toFixed(4) + ")";
+  };
+  syncReading();
+  window.addEventListener("scroll", syncReading, { passive: true });
+  window.addEventListener("resize", syncReading, { passive: true });
+
+  if (!reduceMotion()) {
+    // Wrap each word of every h1 so it can rise in one by one
+    document.querySelectorAll("h1").forEach((heading) => {
+      let i = 0;
+      const walk = (node) => {
+        Array.from(node.childNodes).forEach((child) => {
+          if (child.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            child.textContent.split(/(\s+)/).forEach((part) => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) {
+                frag.appendChild(document.createTextNode(" "));
+                return;
+              }
+              const word = document.createElement("span");
+              word.className = "W";
+              word.style.setProperty("--i", String(i++));
+              word.textContent = part;
+              frag.appendChild(word);
+            });
+            child.replaceWith(frag);
+          } else if (child.nodeType === 1) {
+            walk(child);
+          }
+        });
+      };
+      walk(heading);
+      heading.classList.add("w-split");
+    });
+
+    // A light sweep over the round photo frames
+    document.querySelectorAll(".Hero__art, .CaseCard__media, .PageHead__media, .GalleryItem__frame").forEach((frame) => {
+      const shine = document.createElement("span");
+      shine.className = "Shine";
+      shine.setAttribute("aria-hidden", "true");
+      frame.appendChild(shine);
+    });
+
+    // Figures count up when they come into view
+    const counters = [];
+    document.querySelectorAll(".TrustBar__value, .RatingMeter__score, .InfoTile__value").forEach((el) => {
+      if (el.querySelector("a, span")) return;
+      const match = el.textContent.trim().match(/^(\d+(?:\.\d+)?)(.*)$/);
+      if (!match) return;
+      const target = parseFloat(match[1]);
+      if (!isFinite(target) || target <= 0) return;
+      const decimals = match[1].indexOf(".") >= 0 ? match[1].split(".")[1].length : 0;
+      counters.push({ el, target, decimals, suffix: match[2], final: el.textContent });
+      el.textContent = (0).toFixed(decimals) + match[2];
+    });
+    const runCounter = (c) => {
+      const start = performance.now();
+      const duration = 1100;
+      const tick = (now) => {
+        const k = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - k, 3);
+        c.el.textContent = (c.target * eased).toFixed(c.decimals) + c.suffix;
+        if (k < 1) requestAnimationFrame(tick);
+        else c.el.textContent = c.final;
+      };
+      requestAnimationFrame(tick);
+    };
+    if (counters.length && "IntersectionObserver" in window) {
+      const seen = new Set();
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting || seen.has(entry.target)) return;
+          seen.add(entry.target);
+          const c = counters.find((item) => item.el === entry.target);
+          if (c) runCounter(c);
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.3 });
+      counters.forEach((c) => observer.observe(c.el));
+    } else {
+      counters.forEach(runCounter);
+    }
+  }
 })();
