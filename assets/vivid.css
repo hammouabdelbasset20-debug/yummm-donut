@@ -15,7 +15,7 @@
 .ReadBar i{display:block;block-size:100%;inline-size:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#E4A93A 0%,#F08CA8 22%,#A61D44 42%,#6D3FA6 60%,#235FA8 80%,#0A6E93 100%);box-shadow:0 0 .55rem rgba(246,210,138,.9)}
 
 /* 2. Word-by-word title entrance (the script wraps each word in .W) */
-.w-split{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important}
+.w-split,.w-split *{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important}
 .w-split .W{display:inline-block}
 @media (prefers-reduced-motion:no-preference){
   .w-split .W{animation:v-word .72s var(--ease-enter) both;animation-delay:calc(var(--i,0) * 60ms + 90ms)}
@@ -34,7 +34,7 @@
 .Ribbon__chip::before{content:"";inline-size:.5rem;block-size:.5rem;border-radius:50%;background:var(--cb,#E4A93A);flex:none}
 .Ribbon__row--a .Ribbon__chip{background:rgba(255,249,240,.06);color:var(--cl,#F6D28A);border-color:var(--cb,#E4A93A)}
 .Ribbon__row--a .Ribbon__chip::before{background:var(--cl,#F6D28A)}
-.Ribbon__row--b .Ribbon__chip{background:var(--ct,#FFF7E2);color:var(--ck,#7A5410)}
+.Ribbon__row--b .Ribbon__chip{background:var(--ct,#FFF7E2);color:var(--ck,#7A5410);border-color:var(--ck,#7A5410)}
 .Rb--gold{--cb:#E4A93A;--cl:#F6D28A;--ct:#FFF7E2;--ck:#7A5410}
 .Rb--pink{--cb:#F08CA8;--cl:#F6B0C4;--ct:#FFF0F4;--ck:#9B1B48}
 .Rb--berry{--cb:#C0305C;--cl:#FF9DBB;--ct:#FFE9F1;--ck:#A61D44}
@@ -92,7 +92,7 @@
 /* 6. Coloured section badges with a pulsing dot */
 .CatTag{background:var(--b-bg,#F4E3CF);border-color:var(--b-bd,#9C8471);color:var(--b-fg,#2A1710);box-shadow:0 .35rem .8rem -.6rem rgba(42,23,16,.42)}
 .CatTag::before{background:var(--b-dot,#FFF9EE)}
-.CatTag.CatTag--glazed{background:#E4A93A;border-color:#B9871F;color:#2A1710;--b-dot:#2A1710}
+.CatTag.CatTag--glazed{background:#E4A93A;border-color:#A87A18;color:#2A1710;--b-dot:#2A1710}
 .CatTag.CatTag--classic{background:#F08CA8;border-color:#C9587C;color:#2A1710;--b-dot:#2A1710}
 .CatTag.CatTag--special{background:#A61D44;border-color:#7C1230;color:#FFF8EE;--b-dot:#FFF8EE}
 .CatTag.CatTag--filled{background:#6D3FA6;border-color:#4E2A7C;color:#FFF8EE;--b-dot:#FFF8EE}
@@ -187,7 +187,7 @@
 .PageMenu #menu-list>section[data-section] .SectionHead::before{color:rgba(42,23,16,.06)}
 .PageMenu #menu-list>section[data-section] .MenuList{border-block-start:6px solid var(--cat)}
 .PageMenu #menu-list>section[data-section] .MenuItem__price{color:var(--catink)}
-.PageMenu #menu-list>section[data-section] .SectionCount{color:var(--catink);border-color:var(--cat)}
+.PageMenu #menu-list>section[data-section] .SectionCount{color:var(--catink);border-color:var(--catink)}
 .PageMenu #menu-list>section[data-section]::before{background-color:var(--cat)}
 .PageMenu #menu-list>section[data-section] .Note{border-inline-start-color:var(--cat)}
 .PageMenu #faq{background:linear-gradient(180deg,#FFFFFF 0%,#FFF7E2 100%)}
