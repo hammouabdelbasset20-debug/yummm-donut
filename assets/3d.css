@@ -1,12 +1,8 @@
-/* 3D motion layer v3 (17 Dec 2026): loaded as a static stylesheet from <head>, CSS-only motion.
-   Every 3D element is real HTML in the pages; no script is needed for any of it. */
 @view-transition{navigation:auto}
 @media (prefers-reduced-motion:no-preference){.SiteHeader{view-transition-name:sitehead}main{view-transition-name:page}::view-transition-group(sitehead){animation-duration:.32s}::view-transition-old(root),::view-transition-new(root){animation:none}::view-transition-old(page){animation:vt-out .18s ease both}::view-transition-new(page){animation:vt-in .34s var(--ease-enter) both}::view-transition-group(cat-morph){animation-duration:.42s;animation-timing-function:var(--ease-enter)}}
 @keyframes vt-out{to{opacity:0;transform:translateY(-.5rem)}}
 @keyframes vt-in{from{opacity:0;transform:translateY(.75rem)}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
-
-/* --- Trust bar: flip-in number cards (pure CSS) --- */
 .TrustBar__list{perspective:60rem}
 .TrustBar__item{transform-origin:50% 100%}
 @media (prefers-reduced-motion:no-preference){
@@ -16,8 +12,6 @@
 .TrustBar__item:nth-child(4){animation-delay:.27s}
 }
 @keyframes trust-flip{from{transform:rotateX(-84deg);opacity:0}to{transform:none;opacity:1}}
-
-/* --- Home hero: 3D donut stage --- */
 .Hero--home .Hero__inner{position:relative;z-index:1}
 .HeroStage{position:absolute;inset-block-start:11%;inset-inline-end:clamp(.25rem,5vw,4.5rem);inline-size:clamp(9.5rem,23vw,19rem);aspect-ratio:1;perspective:56rem;pointer-events:none;z-index:0;filter:drop-shadow(0 0 2.4rem rgba(242,106,150,.3))}
 .HeroStage::before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,rgba(232,180,92,.2),transparent 65%);pointer-events:none}
@@ -25,8 +19,6 @@
 .HeroStage__ring--b{inset:13%;border-color:rgba(248,240,226,.34);animation-duration:19s;animation-direction:reverse}
 .HeroStage__ring>i{position:absolute;inset-block-start:-.24rem;inset-inline-start:50%;inline-size:.5rem;block-size:.5rem;margin-inline-start:-.25rem;border-radius:50%;background:var(--gold-2);box-shadow:0 0 .8rem var(--gold)}
 .HeroStage__ring--b>i{background:var(--pink);inset-block-start:auto;inset-block-end:-.2rem;inline-size:.42rem;block-size:.42rem;margin-inline-start:-.21rem}
-
-/* --- 3D donuts (hero stage, section heads) --- */
 .Donut3D,.DonutMini{--ice:#F26A96;--ice2:#D94A7A;--ice3:#FF8FB0;--th:.1rem;position:absolute;inset:17%;transform-style:preserve-3d;transform:rotateX(56deg);animation:donut-turn 18s linear infinite,donut-float 6.5s var(--ease-travel) infinite;filter:drop-shadow(0 1rem 1.2rem rgba(0,0,0,.65))}
 .DonutMini{--th:.055rem;animation-duration:14s,5.8s;animation-delay:0s,-1.6s}
 .Donut3D>i,.DonutMini>i{position:absolute;inset:0;border-radius:50%;background:#C0844A;-webkit-mask:radial-gradient(circle at 50% 50%,transparent 0 26%,#000 27%);mask:radial-gradient(circle at 50% 50%,transparent 0 26%,#000 27%)}
@@ -46,35 +38,25 @@
 @supports (animation-timeline:scroll()){@media (prefers-reduced-motion:no-preference){.Hero--home .Hero__img{animation:hero-drift linear both;animation-timeline:scroll(root block);animation-range:0 90vh}.Hero--home .HeroStage{animation:hero-stage linear both;animation-timeline:scroll(root block);animation-range:0 90vh}}}
 @keyframes hero-drift{to{transform:scale(1.09) translateY(3.5%)}}
 @keyframes hero-stage{to{transform:translateY(-16%) rotate(-8deg) scale(1.06)}}
-
-/* --- Category cube tiles --- */
 .CatTiles{perspective:75rem}
 .CatTile{position:relative;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .28s var(--ease-standard),border-color var(--duration-base) var(--ease-standard),box-shadow .28s var(--ease-standard)}
 .CatTile::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--cat,var(--berry));opacity:.9;transform:translateZ(-.7rem) translate(.26rem,.32rem);box-shadow:0 .9rem 1.4rem -.7rem rgba(0,0,0,.8);pointer-events:none;transition:transform .28s var(--ease-standard)}
 @media (hover:hover) and (pointer:fine){.CatTile:hover{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(.6rem);border-color:var(--gold-2)}.CatTile:hover::before{transform:translateZ(-1.05rem) translate(.36rem,.46rem)}}
 @keyframes plate-float{0%,100%{transform:rotateX(54deg) rotateZ(-40deg) translateZ(0)}50%{transform:rotateX(50deg) rotateZ(-30deg) translateZ(.9rem)}}
 .CatTile__plate{box-shadow:0 1rem 1.4rem -.7rem rgba(0,0,0,.8)}
-
-/* --- Menu items lifted copy --- */
 .MenuItem{position:relative;z-index:0;transition:transform .22s var(--ease-standard)}
 .MenuItem::before{content:"";position:absolute;inset:.4rem -.15rem .3rem;z-index:-1;border-radius:var(--radius-sm);background:#1D1613;box-shadow:0 .55rem .9rem -.55rem rgba(0,0,0,.7);transform:translate(.22rem,.28rem);opacity:.9;pointer-events:none;transition:transform .22s var(--ease-standard)}
 .Section--plum .MenuItem::before{background:rgba(248,240,226,.08);box-shadow:none}
 @media (hover:hover) and (pointer:fine){.MenuItem:hover{transform:translateY(-2px)}.MenuItem:hover::before{transform:translate(.3rem,.4rem)}}
-
-/* --- Section-head mini donuts --- */
 .MenuHead{position:relative}
 .MenuHead__donut{display:none}
 @media (min-width:48rem){.MenuHead__donut{display:block;position:absolute;inset-block-start:0;inset-inline-end:.25rem;inline-size:6rem;aspect-ratio:1;perspective:28rem;pointer-events:none;filter:drop-shadow(0 0 1.4rem rgba(242,106,150,.25))}}
-
-/* --- Photo band quote sheets --- */
 .PhotoBand__inner{position:relative;perspective:60rem}
 .PhotoBand__inner::before,.PhotoBand__inner::after{content:"";position:absolute;z-index:0;inset-block:1.25rem;inset-inline-start:0;inline-size:min(86%,30rem);border-radius:var(--radius-md);border:1px solid rgba(246,206,134,.46);background:rgba(248,240,226,.05);pointer-events:none}
 .PhotoBand__inner::before{transform:rotate(-4.5deg) translateZ(-2rem);animation:sheet-drift 9s var(--ease-travel) infinite}
 .PhotoBand__inner::after{transform:rotate(3.5deg) translateZ(-4rem) translate(.8rem,.5rem);animation:sheet-drift 11.5s var(--ease-travel) -3s infinite reverse}
 .PhotoBand__inner>*{position:relative;z-index:1}
 @keyframes sheet-drift{0%,100%{translate:0 0}50%{translate:.45rem -.55rem}}
-
-/* --- Closing orbit --- */
 .Closing{position:relative;overflow:clip}
 .Closing>.Wrap{position:relative;z-index:1}
 .Orbit{position:absolute;inset-block-start:50%;inset-inline-end:clamp(-2rem,4vw,3rem);inline-size:clamp(12rem,24vw,20rem);aspect-ratio:1;translate:0 -50%;perspective:44rem;pointer-events:none;opacity:.95;filter:drop-shadow(0 0 2rem rgba(242,106,150,.28))}
@@ -84,28 +66,11 @@
 .Orbit__ring>i{position:absolute;inset-block-start:-.27rem;inset-inline-start:50%;inline-size:.56rem;block-size:.56rem;margin-inline-start:-.28rem;border-radius:50%;background:var(--gold-2);box-shadow:0 0 .9rem rgba(246,206,134,.9)}
 .Orbit__ring--b>i{background:var(--pink);inset-block-start:auto;inset-block-end:-.22rem;inline-size:.44rem;block-size:.44rem;margin-inline-start:-.22rem}
 .Orbit__core{position:absolute;inset:38%;border-radius:50%;background:radial-gradient(circle at 50% 50%,#1A0811 0 26%,var(--gold) 27% 100%);box-shadow:0 .5rem 1rem -.3rem rgba(0,0,0,.8);transform:rotateX(58deg);animation:donut-turn 24s linear infinite}
-
 @media (max-width:47.99rem){.Orbit{inline-size:10rem;inset-inline-end:-2.5rem;opacity:.4}.HeroStage{inset-block-start:24%;inset-inline-end:-1.3rem;inline-size:9rem;opacity:.9}}
 @media (prefers-reduced-motion:reduce){.Donut3D,.DonutMini,.HeroStage__ring,.Orbit__ring,.Orbit__core,.PhotoBand__inner::before,.PhotoBand__inner::after,.TrustBar__item,.CatTile__plate,.IconPlate{animation:none!important}}
-
-/* ===== Light and polish layer, 18 December 2026 ===== */
-/* Yummm Donut light and polish layer, 18 December 2026.
-   Runs at the end of 3d.css, before theme.css; the selectors below outrank the theme where the two meet. No fonts, images or libraries.
-   Motion is transform and opacity only; prefers-reduced-motion keeps a still warm glow.
-   Ideas in this layer, by source:
-   - Bernice Bakery (awwwards.com/websites/bernice-bakery): repeating band of words, floating cookie-crumb bits, round stamp with a glint, heavy title over a photo.
-   - Impasto Forno Antico: ribbon of product names on the dark band, warm dark brown with gold.
-   - Orchestrated and Latente: lights that glow and dim, one directed light beam over the name.
-   - The Pudding and Yogi Suria and The Content Architecture: numbered chapter chips (01, 02), one accent per block.
-   - AVF Dental and Calm and Keith Homemade Cakes: trust figures up front, set in gold.
-   - Aesop: cream and ink kept calm, light from spacing, not more colour.
-   Contrast on #FFF9F0: gold gradient top #94600C 5.1:1, bottom #7A5410 6.5:1, berry #A61D44 7.0:1,
-   ink #2A1710 16.3:1; white sheen over the hero name leaves the ink near 14.8:1.
-   Gold text on #0B0908 #F6D28A 13.7:1. */
 :root{
   --star:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%201c.7%206.5%204.5%2010.3%2011%2011-6.5.7-10.3%204.5-11%2011-.7-6.5-4.5-10.3-11-11%206.5-.7%2010.3-4.5%2011-11Z%27%20fill%3D%27%23FFEFC4%27%2F%3E%3C%2Fsvg%3E");
   --crumbs:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cg%3E%3Crect%20x%3D%2714%27%20y%3D%2720%27%20width%3D%2711%27%20height%3D%273%27%20rx%3D%271.5%27%20fill%3D%27%23E4B04F%27%20transform%3D%27rotate%2824%2014%2020%29%27%2F%3E%3Crect%20x%3D%2784%27%20y%3D%2730%27%20width%3D%279%27%20height%3D%272.6%27%20rx%3D%271.3%27%20fill%3D%27%23F4A9C0%27%20transform%3D%27rotate%28-32%2084%2030%29%27%2F%3E%3Crect%20x%3D%2746%27%20y%3D%2776%27%20width%3D%2710%27%20height%3D%272.8%27%20rx%3D%271.4%27%20fill%3D%27%23A61D44%27%20transform%3D%27rotate%2864%2046%2076%29%27%2F%3E%3Crect%20x%3D%27110%27%20y%3D%2790%27%20width%3D%278%27%20height%3D%272.4%27%20rx%3D%271.2%27%20fill%3D%27%23F6D28A%27%20transform%3D%27rotate%28-18%20110%2090%29%27%2F%3E%3Ccircle%20cx%3D%2728%27%20cy%3D%27112%27%20r%3D%271.7%27%20fill%3D%27%23E4B04F%27%2F%3E%3Ccircle%20cx%3D%2778%27%20cy%3D%27124%27%20r%3D%271.4%27%20fill%3D%27%23F4A9C0%27%2F%3E%3Ccircle%20cx%3D%27126%27%20cy%3D%2710%27%20r%3D%271.5%27%20fill%3D%27%23F6D28A%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
-  --rule:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20240%2012%27%3E%3Cpath%20d%3D%27M4%206h100M136%206h100%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-dasharray%3D%270.1%206%27%2F%3E%3Cpath%20d%3D%27M120%201l1.8%203.2L125%206l-3.2%201.8L120%2011l-1.8-3.2L115%206l3.2-1.8z%27%20fill%3D%27%23000%27%2F%3E%3C%2Fsvg%3E");
   --sheen:linear-gradient(112deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.36) 50%,rgba(255,255,255,0) 64%);
   --warm-sheen:linear-gradient(112deg,rgba(255,236,196,0) 36%,rgba(255,236,196,.28) 50%,rgba(255,236,196,0) 64%);
   --gold-text:linear-gradient(180deg,#94600C 0%,#7A5410 100%);
@@ -118,8 +83,6 @@
 @keyframes l-sheen{0%{transform:translateX(-130%) skewX(-14deg)}42%,100%{transform:translateX(130%) skewX(-14deg)}}
 @keyframes l-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes l-crumbs{from{transform:translate3d(0,0,0)}to{transform:translate3d(-10px,12px,0)}}
-
-/* 1. Home hero light */
 .Hero__art::before{content:"";position:absolute;inset:-22%;border-radius:50%;z-index:0;pointer-events:none;
   background:radial-gradient(circle at 50% 48%,rgba(255,203,116,.6) 0,rgba(255,168,122,.34) 32%,rgba(244,160,190,.18) 52%,rgba(255,244,224,0) 72%);
   animation:l-breathe 7.5s var(--ease-travel) infinite alternate}
@@ -143,8 +106,6 @@ img.Hero__img{box-shadow:0 0 0 1.5px #0B0908,0 1.5rem 2.5rem -1.25rem rgba(70,40
 .Hero__title::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:overlay;
   background:linear-gradient(105deg,rgba(255,240,205,0) 36%,rgba(255,240,205,.8) 50%,rgba(255,240,205,0) 64%);
   transform:translateX(-105%);animation:l-beam 9.5s 2.4s var(--ease-travel) infinite}
-
-/* 2. Hero stamp, chapter chip and gold figures */
 .Hero__stamp.Hero__stamp{position:relative;overflow:hidden;isolation:isolate;box-shadow:0 .5rem 1rem -.8rem rgba(0,0,0,.5),0 0 1.25rem rgba(246,210,138,.24)}
 .Hero__stamp::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--warm-sheen);
   transform:translateX(-130%) skewX(-14deg);animation:l-sheen 6.4s 1.2s var(--ease-travel) infinite}
@@ -158,24 +119,18 @@ body .Section .SectionIndex{color:#7A5410}
   .MiniList__num{background:var(--gold-text)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
 }
 .MiniList__num{font-weight:700}
-
-/* 3. Buttons: a light that passes over the main actions */
 .Button{position:relative;overflow:hidden;isolation:isolate}
 .Button::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--sheen);
   transform:translateX(-130%) skewX(-14deg);animation:l-sheen 7s var(--ease-travel) infinite}
 .Hero__actions .Button:nth-child(2)::after,.Closing__actions .Button:nth-child(2)::after{animation-delay:2.2s}
 .Section__actions .Button:nth-child(2)::after{animation-delay:1.4s}
 .Button--primary::after{background:linear-gradient(112deg,rgba(255,236,196,0) 38%,rgba(255,236,196,.22) 50%,rgba(255,236,196,0) 62%)}
-
-/* 4. Trust bar and rating meter: gradient rules and gold figures */
 .TrustBar{position:relative}
 .TrustBar::after{content:"";position:absolute;inset-inline:0;inset-block-end:-1px;block-size:2px;pointer-events:none;
   background:linear-gradient(90deg,rgba(166,29,68,0),rgba(166,29,68,.5) 26%,rgba(228,176,79,.95) 50%,rgba(166,29,68,.5) 74%,rgba(166,29,68,0))}
 .RatingMeter{position:relative;padding-block-end:1.05rem}
 .RatingMeter::after{content:"";position:absolute;inset-inline:0;inset-block-end:0;block-size:2px;border-radius:2px;
   background:linear-gradient(90deg,rgba(228,176,79,0),#D9A447 20%,#A61D44 62%,rgba(166,29,68,0));opacity:.85}
-
-/* 5. Round photo frames: thin gold ring with a rotating glint, glints, glow */
 .CaseCard__media,.PageHead__media{position:relative}
 .CaseCard a.CaseCard__media{box-shadow:0 0 0 1.5px #0B0908,0 .9rem 1.5rem -.85rem rgba(70,40,20,.5),0 0 1.8rem rgba(246,196,110,.36)}
 .CaseCard__media::before,.PageHead__media::before{content:"";position:absolute;inset:5px;border-radius:50%;z-index:2;pointer-events:none;padding:2px;
@@ -192,8 +147,6 @@ body .Section .SectionIndex{color:#7A5410}
 figure.PageHead__media{box-shadow:0 0 0 1.5px #0B0908,0 1.5rem 2.5rem -1.25rem rgba(70,40,20,.48),0 0 2.2rem rgba(246,196,110,.4),0 0 4rem rgba(242,150,180,.2)}
 figure.EditorialFigure img{outline:1.5px solid rgba(228,176,79,.75);outline-offset:-12px;box-shadow:0 0 0 1.5px #0B0908,0 1.5rem 2.5rem -1.25rem rgba(70,40,20,.5),0 0 2.2rem rgba(246,196,110,.36)}
 .PhotoBand img.PhotoBand__img{box-shadow:0 0 0 3px #0B0908,0 0 0 4.5px #D9B466,0 1.5rem 2.5rem -1rem rgba(0,0,0,.8),0 0 3rem rgba(246,210,138,.32)}
-
-/* 6. Category and stat cards: soft multi-layer shadows, glossy hover, pointer spotlight */
 .CaseCard.CaseCard{box-shadow:0 1.75rem 2.75rem -1.6rem rgba(70,40,20,.46),0 .5rem 1rem -.7rem rgba(70,40,20,.28),0 0 0 1.5px #0B0908}
 .Card.Card,.CatCard.CatCard,.Quote.Quote,.Accordion.Accordion{box-shadow:0 1.4rem 2.4rem -1.6rem rgba(70,40,20,.4),0 .45rem .9rem -.6rem rgba(70,40,20,.22),0 0 0 1px var(--ring)}
 .ContactCard.ContactCard{box-shadow:0 1.4rem 2.4rem -1.6rem rgba(70,40,20,.4),0 .45rem .9rem -.6rem rgba(70,40,20,.22),0 0 0 1px var(--ring),0 0 1.8rem rgba(246,196,110,.2)}
@@ -212,18 +165,12 @@ figure.EditorialFigure img{outline:1.5px solid rgba(228,176,79,.75);outline-offs
   .CatTile:hover{translate:0 -2px}
   .CatTile:hover .CatTile__stage{box-shadow:inset 0 0 0 1px var(--ring),0 .5rem 1rem -.6rem rgba(70,40,20,.3),0 0 2rem rgba(246,196,110,.6)}
 }
-
-/* 7. Menu page hero light */
 .Hero--compact::before{content:"";position:absolute;inset-block-start:6%;inset-inline-end:3%;inline-size:min(44%,26rem);aspect-ratio:1;border-radius:50%;z-index:-1;pointer-events:none;
   background:radial-gradient(circle,rgba(255,205,120,.5),rgba(244,169,192,.22) 46%,rgba(255,244,224,0) 70%);animation:l-breathe 8s var(--ease-travel) infinite alternate}
-
-/* 8. Decorative dotted rule between sections (SVG mask, one accent) */
 .Section{position:relative}
 .Section+.Section::before,.PhotoBand+.Section::before,.TrustBar+.Section::before,#menu-list>.Section:first-child::before{content:"";position:absolute;inset-block-start:.85rem;inset-inline-start:50%;inline-size:min(15rem,54%);block-size:12px;transform:translateX(-50%);pointer-events:none;opacity:.75;
   background-color:#B98A3A;-webkit-mask:var(--rule) center/100% 100% no-repeat;mask:var(--rule) center/100% 100% no-repeat}
 .Section--plum::before{background-color:#C0913F}
-
-/* 9. Dark bands: bokeh light, and the name ribbon on the quote band */
 .PhotoBand.PhotoBand{padding-block-start:calc(clamp(2.5rem,5vw,4rem) + 1.5rem)}
 .PhotoBand::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(circle at 12% 24%,rgba(246,210,138,.5) 0 2px,transparent 3px),radial-gradient(circle at 24% 78%,rgba(244,169,192,.45) 0 3px,transparent 4px),radial-gradient(circle at 46% 14%,rgba(246,210,138,.35) 0 2px,transparent 3px),radial-gradient(circle at 67% 84%,rgba(244,169,192,.35) 0 2px,transparent 3px),radial-gradient(circle at 88% 30%,rgba(246,210,138,.45) 0 3px,transparent 4px),radial-gradient(circle at 78% 68%,rgba(246,210,138,.28) 0 2px,transparent 3px),radial-gradient(28rem 20rem at 80% 24%,rgba(246,210,138,.2),transparent 66%),radial-gradient(24rem 18rem at 8% 88%,rgba(244,169,192,.16),transparent 64%);
@@ -237,8 +184,6 @@ figure.EditorialFigure img{outline:1.5px solid rgba(228,176,79,.75);outline-offs
 .Closing::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(115deg,rgba(246,210,138,0) 36%,rgba(246,210,138,.1) 50%,rgba(246,210,138,0) 64%)}
 .SiteFooter{box-shadow:inset 0 1px 0 rgba(246,210,138,.28)}
-
-/* 10. Reduced motion: still warm glow, no travel */
 @media (prefers-reduced-motion:reduce){
   .Hero__art::before,.Hero__art::after,.HeroStage::before,.HeroStage::after,.Hero--home::after,.Hero--compact::before,
   .CaseCard__media::before,.CaseCard__media::after,.PageHead__media::before,.PageHead__media::after,
