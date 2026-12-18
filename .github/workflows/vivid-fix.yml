@@ -1,0 +1,54 @@
+name: Vivid round fixes
+
+on:
+  push:
+    paths:
+      - '.github/workflows/vivid-fix.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vivid-fix
+  cancel-in-progress: true
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch the vivid stylesheet and bump the cache version
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          css = pathlib.Path('assets/vivid.css')
+          s = css.read_text(encoding='utf-8')
+          s = s.replace(
+              '.w-split{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important}\n.w-split .W{display:inline-block}',
+              '.w-split,.w-split *{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important}\n.w-split .W{display:inline-block}')
+          s = s.replace('.CatTag.CatTag--glazed{background:#E4A93A;border-color:#B9871F;color:#2A1710;--b-dot:#2A1710}',
+                        '.CatTag.CatTag--glazed{background:#E4A93A;border-color:#A87A18;color:#2A1710;--b-dot:#2A1710}')
+          s = s.replace('.Ribbon__row--b .Ribbon__chip{background:var(--ct,#FFF7E2);color:var(--ck,#7A5410)}',
+                        '.Ribbon__row--b .Ribbon__chip{background:var(--ct,#FFF7E2);color:var(--ck,#7A5410);border-color:var(--ck,#7A5410)}')
+          s = s.replace('.PageMenu #menu-list>section[data-section] .SectionCount{color:var(--catink);border-color:var(--cat)}',
+                        '.PageMenu #menu-list>section[data-section] .SectionCount{color:var(--catink);border-color:var(--catink)}')
+          css.write_text(s, encoding='utf-8')
+          for p in list(pathlib.Path('.').glob('*.html')) + [pathlib.Path('README.md')]:
+              t = p.read_text(encoding='utf-8')
+              if '?v=3' in t:
+                  p.write_text(t.replace('?v=3', '?v=4'), encoding='utf-8')
+          PY
+      - name: Commit and push
+        run: |
+          if git diff --quiet; then
+            echo "nothing changed"
+            exit 0
+          fi
+          git config user.name "pally-bot"
+          git config user.email "pally-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Fix word-split title fill, badge borders and bump stylesheet cache version to v4"
+          git push origin HEAD:main
