@@ -190,4 +190,19 @@
       });
     });
   }
+
+  // Pointer spotlight on cards (hover-capable devices only): the pointer position feeds --mx and --my
+  if (!reduceMotion() && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.querySelectorAll(".CaseCard, .Card, .CatCard, .Quote, .Accordion, .InfoTile__face, .CatTile, .TrustBar__item").forEach((el) => {
+      el.addEventListener("pointermove", (event) => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--mx", (((event.clientX - rect.left) / rect.width) * 100).toFixed(1) + "%");
+        el.style.setProperty("--my", (((event.clientY - rect.top) / rect.height) * 100).toFixed(1) + "%");
+      });
+      el.addEventListener("pointerleave", () => {
+        el.style.removeProperty("--mx");
+        el.style.removeProperty("--my");
+      });
+    });
+  }
 })();
